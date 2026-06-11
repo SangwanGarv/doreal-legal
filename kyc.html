@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NOVORISE — KYC Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#07080A; --surface:#13151C; --elev:#1B1E27; --high:#252934;
+    --primary:#FF6B1A; --primary2:#FF8E3C; --green:#00E5B4; --red:#FF3B5C; --amber:#FFB020;
+    --tx:#F4F5F8; --tx2:#B5BAC5; --tx3:#8A8F99; --border:rgba(255,255,255,.08);
+  }
+  *{box-sizing:border-box;margin:0;font-family:'Inter',-apple-system,Segoe UI,Roboto,sans-serif}
+  body{background:var(--bg);color:var(--tx);min-height:100vh}
+  body::before{content:"";position:fixed;inset:0;z-index:-1;
+    background:
+      radial-gradient(600px 300px at 85% -5%, rgba(255,107,26,.12), transparent 60%),
+      radial-gradient(500px 260px at 0% 110%, rgba(0,229,180,.07), transparent 60%);}
+  button{cursor:pointer;border:none;border-radius:12px;font-weight:600;font-size:14px;font-family:inherit;transition:.15s}
+  button:active{transform:scale(.97)}
+  input{background:var(--bg);color:var(--tx);border:1px solid var(--border);
+    border-radius:12px;padding:12px 14px;font-size:14px;width:100%;font-family:inherit;outline:none;transition:.15s}
+  input:focus{border-color:var(--primary)}
+
+  /* ── LOGIN ── */
+  #login{max-width:380px;margin:16vh auto 0;padding:32px 28px;background:var(--surface);
+    border:1px solid var(--border);border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+  .logo{font-size:24px;font-weight:800;letter-spacing:.5px}
+  .logo span{background:linear-gradient(90deg,var(--primary),var(--primary2));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  #login p{color:var(--tx3);margin:6px 0 24px;font-size:13px}
+  #login input{margin-bottom:12px}
+  .btn-pri{background:linear-gradient(90deg,var(--primary),var(--primary2));color:#000;
+    padding:13px;width:100%;font-weight:700;font-size:15px}
+  .btn-pri:hover{filter:brightness(1.1)}
+  .err{color:var(--red);font-size:13px;min-height:18px;margin-top:10px;text-align:center}
+
+  /* ── HEADER ── */
+  header{display:flex;align-items:center;justify-content:space-between;padding:14px 22px;
+    background:rgba(19,21,28,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);
+    position:sticky;top:0;z-index:10}
+  header .logo{font-size:19px}
+  .userchip{display:flex;align-items:center;gap:10px;color:var(--tx3);font-size:13px}
+  .btn-ghost{background:var(--high);color:var(--tx);padding:9px 16px;font-size:13px}
+  .btn-ghost:hover{background:#2e3340}
+
+  .wrap{max-width:920px;margin:0 auto;padding:22px 16px 60px}
+
+  /* ── STATS ── */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+  .stat{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px 16px}
+  .stat b{font-size:24px;font-weight:800;display:block}
+  .stat small{color:var(--tx3);font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:.6px}
+  .s-pending b{color:var(--amber)} .s-resubmit b{color:var(--red)}
+  .s-approved b{color:var(--green)} .s-rejected b{color:var(--tx3)}
+  @media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}}
+
+  /* ── CONTROLS ── */
+  .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);
+    border-radius:14px;padding:5px}
+  .tab{background:transparent;color:var(--tx3);padding:8px 15px;border-radius:10px;font-size:13px}
+  .tab.active{background:rgba(255,107,26,.16);color:var(--primary)}
+  #search{flex:1;min-width:180px;max-width:280px;padding:10px 14px}
+
+  /* ── CARDS ── */
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:20px;
+    padding:20px;margin-bottom:16px;animation:pop .25s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+  .who{display:flex;gap:14px;align-items:center}
+  .avatar{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:20px;color:#000;background:linear-gradient(135deg,var(--primary),var(--primary2));flex-shrink:0}
+  .name{font-size:17px;font-weight:700}
+  .meta{color:var(--tx3);font-size:13px;margin-top:3px}
+  .pill{font-size:11px;font-weight:700;padding:4px 11px;border-radius:20px;text-transform:uppercase;letter-spacing:.5px;vertical-align:middle;margin-left:8px}
+  .p-pending{background:rgba(255,176,32,.15);color:var(--amber)}
+  .p-approved{background:rgba(0,229,180,.15);color:var(--green)}
+  .p-rejected,.p-resubmit{background:rgba(255,59,92,.15);color:var(--red)}
+  .veh{background:var(--high);padding:8px 14px;border-radius:10px;font-weight:700;letter-spacing:1.5px;font-size:14px}
+  .docs{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0 4px}
+  .doc small{color:var(--tx3);display:block;margin-bottom:6px;font-size:12px;font-weight:500}
+  .doc img{width:148px;height:148px;object-fit:cover;border-radius:14px;
+    border:1px solid var(--border);cursor:zoom-in;background:var(--high);transition:.15s}
+  .doc img:hover{transform:scale(1.03);border-color:var(--primary)}
+  .loc{margin-top:10px;font-size:13px}
+  .loc a{color:var(--green);text-decoration:none}
+  .loc a:hover{text-decoration:underline}
+  .adminnote{background:var(--bg);border:1px solid var(--border);border-radius:12px;
+    padding:10px 14px;margin-top:12px;color:var(--tx2);font-size:13px}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;border-top:1px solid var(--border);padding-top:16px}
+  .a-approve{background:var(--green);color:#003328;padding:11px 22px;font-weight:700}
+  .a-approve:hover{filter:brightness(1.12)}
+  .a-reject{background:rgba(255,59,92,.14);color:var(--red);padding:11px 20px;border:1px solid rgba(255,59,92,.4)}
+  .a-reject:hover{background:rgba(255,59,92,.25)}
+  .a-resub{background:rgba(255,176,32,.14);color:var(--amber);padding:11px 20px;border:1px solid rgba(255,176,32,.4)}
+  .a-resub:hover{background:rgba(255,176,32,.25)}
+  .empty{text-align:center;color:var(--tx3);padding:70px 0;font-size:14px}
+  .spinner{width:34px;height:34px;border:3px solid var(--high);border-top-color:var(--primary);
+    border-radius:50%;margin:80px auto;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* ── LIGHTBOX ── */
+  #lb{position:fixed;inset:0;background:rgba(0,0,0,.94);display:none;
+    align-items:center;justify-content:center;z-index:50;cursor:zoom-out}
+  #lb img{max-width:94vw;max-height:94vh;border-radius:12px}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+  <div class="logo">NOVORISE <span>KYC</span></div>
+  <p>Admin sign in — provider verification</p>
+  <input id="email" type="email" placeholder="Email" autocomplete="username" />
+  <input id="pass" type="password" placeholder="Password" autocomplete="current-password" />
+  <button class="btn-pri" id="loginBtn">Sign in</button>
+  <div class="err" id="loginErr"></div>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none">
+  <header>
+    <div class="logo">NOVORISE <span>KYC</span></div>
+    <div class="userchip"><span id="who"></span>
+      <button class="btn-ghost" id="logoutBtn">Sign out</button></div>
+  </header>
+  <div class="wrap">
+    <div class="stats">
+      <div class="stat s-pending"><b id="cPending">0</b><small>Pending</small></div>
+      <div class="stat s-resubmit"><b id="cResubmit">0</b><small>Resubmit</small></div>
+      <div class="stat s-approved"><b id="cApproved">0</b><small>Approved</small></div>
+      <div class="stat s-rejected"><b id="cRejected">0</b><small>Rejected</small></div>
+    </div>
+    <div class="controls">
+      <div class="tabs" id="tabs">
+        <button class="tab active" data-f="pending">Pending</button>
+        <button class="tab" data-f="resubmit">Resubmit</button>
+        <button class="tab" data-f="approved">Approved</button>
+        <button class="tab" data-f="rejected">Rejected</button>
+        <button class="tab" data-f="all">All</button>
+      </div>
+      <input id="search" placeholder="Search name / phone / vehicle…" />
+    </div>
+    <div id="list"><div class="spinner"></div></div>
+  </div>
+</div>
+
+<div id="lb"><img id="lbImg" src="" alt="" /></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, setPersistence, browserLocalPersistence,
+  signInWithEmailAndPassword, signOut, onAuthStateChanged }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, collection, query, orderBy, onSnapshot,
+  doc, getDoc, writeBatch, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+/* FIREBASE CONFIG (project: doreal-rsa)
+   If sign-in throws an api-key error: Firebase console -> Project settings ->
+   Your apps -> Add app -> Web -> paste that apiKey + appId below. */
+const firebaseConfig = {
+  apiKey: "AIzaSyDQQ851z2pteC8qhuwggMd-OgDqZ55pXxA",
+  authDomain: "doreal-rsa.firebaseapp.com",
+  projectId: "doreal-rsa",
+  storageBucket: "doreal-rsa.firebasestorage.app",
+  messagingSenderId: "1035205245027",
+  appId: "1:1035205245027:android:93fd9d080952a9dadaa056"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+setPersistence(auth, browserLocalPersistence).catch(()=>{});
+try{ const e=localStorage.getItem("kyc_admin_email"); if(e) document.getElementById("email").value=e; }catch(_){}
+
+const $ = (id) => document.getElementById(id);
+let filter = "pending", q = "", all = [], unsub = null;
+
+/* ── AUTH ── */
+$("loginBtn").onclick = async () => {
+  $("loginErr").textContent = "";
+  const em = $("email").value.trim();
+  try {
+    try{ localStorage.setItem("kyc_admin_email", em); }catch(_){}
+    await signInWithEmailAndPassword(auth, em, $("pass").value);
+  } catch (e) { $("loginErr").textContent = e.code || e.message; }
+};
+$("pass").addEventListener("keydown", e => { if (e.key==="Enter") $("loginBtn").click(); });
+$("logoutBtn").onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, (user) => {
+  if (user) {
+    $("login").style.display="none"; $("app").style.display="block";
+    $("who").textContent = user.email || "";
+    listen();
+  } else {
+    if (unsub){unsub();unsub=null;}
+    $("app").style.display="none"; $("login").style.display="block";
+  }
+});
+
+/* ── DATA: one listener, filter client-side (no index needed) ── */
+function listen() {
+  if (unsub){unsub();unsub=null;}
+  const qq = query(collection(db,"kyc_submissions"), orderBy("submittedAt","desc"));
+  unsub = onSnapshot(qq, (snap)=>{
+    all = snap.docs.map(d=>({id:d.id, ...d.data()}));
+    render();
+  }, (err)=>{ $("list").innerHTML = `<div class="empty">Error: ${err.message}</div>`; });
+}
+
+/* ── UI ── */
+document.querySelectorAll(".tab").forEach(t=>{
+  t.onclick=()=>{ document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+    t.classList.add("active"); filter=t.dataset.f; render(); };
+});
+$("search").addEventListener("input", e=>{ q=e.target.value.toLowerCase(); render(); });
+
+function render() {
+  const counts={pending:0,resubmit:0,approved:0,rejected:0};
+  all.forEach(k=>{ if(counts[k.status]!=null) counts[k.status]++; });
+  $("cPending").textContent=counts.pending; $("cResubmit").textContent=counts.resubmit;
+  $("cApproved").textContent=counts.approved; $("cRejected").textContent=counts.rejected;
+
+  let rows = filter==="all" ? all : all.filter(k=>k.status===filter);
+  if (q) rows = rows.filter(k =>
+    (k.name||"").toLowerCase().includes(q) ||
+    (k.phone||"").toLowerCase().includes(q) ||
+    (k.vehicleNumber||"").toLowerCase().includes(q));
+
+  const list=$("list");
+  if (!rows.length){ list.innerHTML=`<div class="empty">Nothing here.</div>`; return; }
+  list.innerHTML="";
+  rows.forEach(k=>list.appendChild(card(k)));
+}
+
+const imgCache = {};
+function imgBox(label,uid,slot){
+  return `<div class="doc" data-slot="${slot}"><small>${label}</small>
+    <img onclick="window.zoom(this.src)" alt="${label}" loading="lazy" style="opacity:.2"/></div>`;
+}
+async function fillImages(el,k){
+  const slots=[['govId',k.govIdUrl]];
+  if(k.role==='business') slots.push(['shop',k.shopPhotoUrl]);
+  else slots.push(['selfie',k.selfieUrl]);
+  for(const [slot,legacy] of slots){
+    const box=el.querySelector(`.doc[data-slot="${slot}"]`); if(!box) continue;
+    const im=box.querySelector('img');
+    const key=k.id+'_'+slot;
+    let src=legacy||imgCache[key];
+    if(!src){
+      try{
+        const sdoc=await getDoc(doc(db,'kyc_submissions',k.id,'images',slot));
+        if(sdoc.exists()) src=sdoc.data().data;
+      }catch(_){}
+    }
+    if(src){ imgCache[key]=src; im.src=src; im.style.opacity=1; }
+    else box.style.display='none';
+  }
+}
+function when(ts){ try{return ts?.toDate?.().toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}) ?? "";}catch{return "";} }
+
+function card(k){
+  const el=document.createElement("div"); el.className="card";
+  const initial=(k.name||"?").trim().charAt(0).toUpperCase();
+  const loc=(k.shopLat&&k.shopLng)
+    ? `<div class="loc">📍 <a target="_blank" href="https://maps.google.com/?q=${k.shopLat},${k.shopLng}">${k.shopAddress||'Open in Maps'}</a></div>`:"";
+  const note=k.adminNote?`<div class="adminnote">📝 ${k.adminNote}</div>`:"";
+  el.innerHTML=`
+    <div class="row">
+      <div class="who">
+        <div class="avatar">${initial}</div>
+        <div>
+          <div class="name">${k.name||'—'}<span class="pill p-${k.status}">${k.status}</span></div>
+          <div class="meta">${k.role==='business'?'🏪 Shop owner':'🛵 Driver'} · ${k.phone||''} · ${when(k.submittedAt)}</div>
+        </div>
+      </div>
+      <div class="veh">${(k.vehicleType||'car').toUpperCase()} · ${k.vehicleNumber||'—'}</div>
+    </div>
+    <div class="docs">
+      ${imgBox('Government ID',k.id,'govId')}
+      ${k.role==='business'?imgBox('Shop photo',k.id,'shop'):imgBox('Selfie',k.id,'selfie')}
+    </div>
+    ${loc}${note}
+    <div class="actions"></div>`;
+  const act=el.querySelector(".actions");
+  const mk=(cls,txt,fn)=>{const b=document.createElement("button");b.className=cls;b.textContent=txt;b.onclick=fn;return b;};
+  if(k.status!=="approved") act.appendChild(mk("a-approve","✓  Approve",()=>decide(k.id,"approved")));
+  if(k.status!=="rejected") act.appendChild(mk("a-reject","✕  Reject",()=>{
+    const r=prompt("Reject reason (provider will see this):","Documents are not clear");
+    if(r!==null) decide(k.id,"rejected",r);
+  }));
+  act.appendChild(mk("a-resub","↻  Ask to resubmit",()=>{
+    const r=prompt("What should they re-upload? (note shown to provider):","Please re-upload a clear photo of your Government ID");
+    if(r!==null) decide(k.id,"resubmit",r);
+  }));
+  fillImages(el,k);
+  return el;
+}
+
+async function decide(uid,status,note){
+  try{
+    const batch=writeBatch(db);
+    const payload={status,reviewedAt:serverTimestamp(),reviewedBy:auth.currentUser?.email||"admin"};
+    if(note!=null) payload.adminNote=note;
+    batch.set(doc(db,"kyc_submissions",uid),payload,{merge:true});
+    batch.set(doc(db,"users",uid),{kycStatus:status,updatedAt:serverTimestamp()},{merge:true});
+    await batch.commit();
+  }catch(e){ alert("Failed: "+e.message); }
+}
+
+window.zoom=(url)=>{ $("lbImg").src=url; $("lb").style.display="flex"; };
+$("lb").onclick=()=>{ $("lb").style.display="none"; };
+</script>
+</body>
+</html>
